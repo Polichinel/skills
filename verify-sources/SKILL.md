@@ -53,15 +53,15 @@ For each citation key:
    - A `.bib` path specified in the LaTeX preamble (`\bibliography{}` or `\addbibresource{}`)
    Extract title, authors, year from each bib entry.
 
-2. **Resolve citation keys via library sidecars.** The library at `~/brain/9_library/papers/_meta/` contains JSON sidecars for each paper. Each sidecar may include a `citation_keys` field — a list of bib keys that refer to this paper across different projects. Check these first:
+2. **Resolve citation keys via library sidecars.** The library at `~/dev/library/papers/_meta/` contains JSON sidecars for each paper. Each sidecar may include a `citation_keys` field — a list of bib keys that refer to this paper across different projects. Check these first:
    - Load all sidecars that have a non-empty `citation_keys` list
-   - If the citation key appears in any sidecar's `citation_keys`, the PDF is `~/brain/9_library/papers/<sidecar.filename>`
+   - If the citation key appears in any sidecar's `citation_keys`, the PDF is `~/dev/library/papers/<sidecar.filename>`
    This is the fastest and most reliable resolution path.
 
 3. **Fallback: filename heuristic.** If no sidecar match, attempt to match by author surname + year against library filenames (e.g., `bessac2021forecast` → `Bessac2021_*.pdf`). Search paths:
    - `lit/` and subdirectories within the project
-   - `~/brain/9_library/papers/` and subdirectories
-   - `~/brain/9_library/incoming/` and subdirectories
+   - `~/dev/library/papers/` and subdirectories
+   - `~/dev/library/incoming/` and subdirectories
    - `~/Downloads/` (last resort)
 
 4. **No match found:** **immediate Critical finding.** Report to user. Do not proceed with verification for that citation unless the user provides a path or confirms it's an online-only resource.
@@ -153,7 +153,7 @@ Present the full report to the user.
 
 | Key | Title (short) | Tier | Claims | Verdict | Verified | PDF |
 |-----|---------------|------|--------|---------|----------|-----|
-| bessac2021forecast | Bessac & Naveau (2021) | 1 | 5 | ACCURATE | 2026-05-07 | ~/brain/9_library/papers/Bessac2021_... |
+| bessac2021forecast | Bessac & Naveau (2021) | 1 | 5 | ACCURATE | 2026-05-07 | ~/dev/library/papers/Bessac2021_... |
 | lerch2017forecasters | Lerch et al. (2017) | 1 | 2 | IMPRECISE | 2026-05-07 | lit/scoring_rules/Lerch-... |
 ```
 ## Invocation
