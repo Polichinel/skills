@@ -33,9 +33,11 @@ If no CICs exist, **STOP** and tell the user:
 
 ### Find ADR-005
 Locate ADR-005 (Testing as Mandatory Critical Infrastructure) for the red/beige/green taxonomy definitions. If ADR-005 does not exist or is deferred, use the standard definitions:
-- **Red:** Adversarial tests -- attack surface, boundary abuse, malicious input, failure injection
-- **Beige:** Realistic neutral usage -- decision-support safety, interaction correctness, operational scenarios
-- **Green:** Correctness and resilience -- invariants, transformations, CI backbone, happy path + edge cases
+- **Red (red team):** tries to break the component -- malformed or hostile input, violated assumptions, generated input (fuzzing, property-based tests), comparison against a reference implementation. The adversary need not be a person (corrupt file, changed configuration, failing dependency).
+- **Beige (edge cases):** the variations normal users and normal data produce -- boundaries, empty and missing values, alternate valid paths, inputs that must be refused (refusal and message checked), and what a well-meaning user will really do with an output.
+- **Green (happy path):** the component does what it promises on the normal path; at least one per requirement.
+
+ADR-005 also has a "Testing the tests" section (see each test fail first, plant faults, mutation testing on decision-relevant modules). Its Backing section holds the sources; do not repeat them here.
 
 ### Inventory
 Report:
@@ -123,27 +125,27 @@ For each top-level module/package:
 Read each test file and classify individual test functions into red/beige/green:
 
 **Red team indicators:**
-- Tests with names containing: `invalid`, `malicious`, `attack`, `abuse`, `inject`, `overflow`, `corrupt`, `unauthorized`
-- Tests that pass deliberately bad input
-- Tests that verify exceptions/errors are raised
-- Tests that verify security boundaries
-- Tests for timeout, resource exhaustion, or denial conditions
+- Tests that pass malformed, hostile or corrupted input (names like `invalid`, `malicious`, `inject`, `corrupt`, `overflow`)
+- Generated-input tests: fuzzing, property-based tests, no-panic / no-crash sweeps
+- Tests that compare output against a reference implementation over many inputs
+- Tests for failing dependencies, timeouts, resource exhaustion, changed configuration
 
 **Beige team indicators:**
-- Tests with realistic multi-step scenarios
-- Tests that combine multiple components in realistic workflows
-- Tests for decision-support correctness (does the output support good decisions?)
-- Tests for operational scenarios (startup, shutdown, configuration change)
-- Tests for interaction patterns between components
-- Tests that verify monitoring/logging outputs
+- Tests for boundary values (min, max, empty, one, zero) and missing values
+- Tests for alternate valid paths and realistic multi-step scenarios
+- Tests that check a refusal and its message for an input that must be refused
+- Tests that check how an output reads to a person (units, uncertainty, labels)
 
 **Green team indicators:**
-- Tests for correct output given valid input
-- Tests for state transitions and invariants
-- Tests for data transformation correctness
-- Tests for boundary values (min, max, empty, one)
-- Tests for idempotency and determinism
-- Standard unit tests and integration tests
+- Tests for the promised output on valid, typical input
+- Tests for state transitions, invariants and determinism on the normal path
+- The end-to-end test of the main workflow
+
+### Testing the tests
+Report, per decision-relevant module, whether ADR-005's checks are in place:
+- Is mutation testing configured, and when did it last run? Are surviving mutants listed as missing tests or justified in writing?
+- Any test that cannot fail as written (an assertion that is always true, a check that never runs): flag as a Neverfail Test, severity High.
+- For a single guard whose strength is in doubt, recommend `falsify` guard mode; this skill does not mutate code.
 
 ### Distribution analysis
 Calculate per-module and overall:
