@@ -113,7 +113,7 @@ Present the constitutional ADR table (same as init-base-docs):
 | 002 | Topology and Dependency Rules | Defines structural direction |
 | 003 | Authority of Declarations Over Inference | Defines semantic authority |
 | 004 | Rules for Evolution and Stability | Deferred by default -- ask user |
-| 005 | Testing as Mandatory Critical Infrastructure | Testing doctrine (red/beige/green) |
+| 005 | Testing as Mandatory Critical Infrastructure | Testing doctrine (red/beige/green stances; testing the tests) |
 | 006 | Intent Contracts for Non-Trivial Classes | CIC governance |
 | 007 | Silicon-Based Agents as Untrusted Contributors | AI contributor governance |
 | 008 | Observability and Explicit Failure | Fail-loud + logging requirements |
@@ -165,6 +165,13 @@ Populate with code-grounded content:
 
 ### Cross-references
 Ensure all ADR-to-ADR references point to included ADRs. Note exclusions where applicable.
+
+### Backing
+Each constitutional ADR ends with a **Backing** section: the library sources for its decision, each checked against the source text. The citations live there and only there; this skill does not repeat them.
+- Carry the Backing section over unchanged for every rule kept as written.
+- Where the project changes a rule, check that each cited source still supports the changed rule. If one no longer does, rewrite or remove that line, and say so in the Backing section.
+- A new citation is added only after the library's verification step (`/library verify`) supports it. Where nothing in the library supports a project-specific choice, write "No source in the library …" and what the choice rests on.
+- To read a source in full, look up its author and chapter in the library (`/library search` or `/library find`).
 
 ### Consequences
 Include project-specific consequences. The "Negative" subsection should honestly note constraints this governance imposes on the existing codebase.
