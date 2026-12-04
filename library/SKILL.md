@@ -267,7 +267,7 @@ print(json.dumps({k: v for k, v in result.items() if k not in ('tools', 'warning
 "
 ```
 
-**Show every entry under WARNINGS to the user, and keep BUILT_ID: pass it to `add_finalize` as `build_id`** (GitHub #224). **Check the result's `chunked` field.** If `false`, this is a standard single-pass extraction. If `true`, follow the chunked workflow below.
+**Show every entry under WARNINGS to the user, and keep BUILT_ID: pass it to `add_finalize` as `build_id`** (GitHub #224). **Check the result's `result_ledger` field.** If `true` (config `extraction.result_ledger`, on since 2026-12-04, #265, library PR #304), write the result ledger the guidelines describe to `ledger_path` before writing any claim; `add_validate` warns when it is missing or older than the build. **Check the result's `chunked` field.** If `false`, this is a standard single-pass extraction. If `true`, follow the chunked workflow below.
 
 **Standard (single-pass) extraction:**
 
