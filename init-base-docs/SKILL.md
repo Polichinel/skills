@@ -1,6 +1,6 @@
 ---
 name: init-base-docs
-description: Initializes architectural governance documentation (ADRs + CIC infrastructure) for a new greenfield project by adapting constitutional templates from base_docs to the project's domain and intended architecture. Use when user says "initialize docs", "set up ADRs", "bootstrap documentation", "init base docs", "create documentation foundation", or "set up governance docs". Do NOT use for existing projects that already have ADRs (use review-base-docs), for brownfield projects without docs (use adopt-base-docs), for writing project-specific ADRs (010+), or for code scaffolding (use init-repo).
+description: Initializes architectural governance documentation (ADRs + intent-contract setup) for a new greenfield project by adapting constitutional templates from base_docs to the project's domain and intended architecture. Use when user says "initialize docs", "set up ADRs", "bootstrap documentation", "init base docs", "create documentation foundation", or "set up governance docs". Do NOT use for existing projects that already have ADRs (use review-base-docs), for brownfield projects without docs (use adopt-base-docs), for writing project-specific ADRs (010+), or for code scaffolding (use init-repo).
 ---
 
 # Initialize Base Documentation
@@ -10,7 +10,7 @@ description: Initializes architectural governance documentation (ADRs + CIC infr
 Follow these rules strictly.
 
 - Do not write project-specific ADRs (010+). This skill handles constitutional ADRs (000-009) plus the technical risk register ADR.
-- Do not create CICs for classes. Only set up CIC infrastructure (template + README).
+- Do not write intent contracts for classes (there is no code yet). Only set up the `CICs/` folder (template + README), which says contracts live in docstrings by default (ADR-006).
 - Do not run repo-assimilation. Greenfield projects have nothing to assimilate.
 - Do not invent domain vocabulary the user has not provided or confirmed.
 - If the user's intended architecture is vague, say so honestly in ADR-001 rather than fabricating specificity.
@@ -24,7 +24,7 @@ Constitutional ADRs are philosophical and structural. They define HOW the projec
 
 ## Purpose
 
-Bootstrap a documentation governance foundation for a new project by adapting base_docs constitutional ADR templates and CIC infrastructure to the project's domain, vocabulary, and intended architecture.
+Bootstrap a documentation governance foundation for a new project by adapting base_docs constitutional ADR templates and the intent-contract setup to the project's domain, vocabulary, and intended architecture.
 
 For greenfield projects, the documentation is the first architectural declaration. It defines what the system intends to become.
 
@@ -36,7 +36,7 @@ Execute these 9 phases sequentially. For detailed instructions, consult `referen
 2. **Gather Project Identity** -- Collect project name, purpose, domain, intended architecture, preferences
 3. **Select Constitutional ADRs** -- Present 000-009 for selection (default: all)
 4. **Adapt ADRs** -- Transform each selected template into a project-grounded document
-5. **Set Up CIC Infrastructure** -- Create CIC directory with template and adapted README
+5. **Set Up Intent Contracts** -- Create the `CICs/` folder with template and adapted README (docstrings are the default home, ADR-006)
 6. **Set Up Contributor Protocols** -- Copy carbon + silicon protocols; ask about hardened template
 7. **Set Up Standards** -- Copy logging standard; ask about physical architecture standard
 8. **Set Up Risk Register** -- Use `register-risk` to create empty `reports/technical_risk_register.md` and its governing ADR
@@ -48,7 +48,7 @@ Execute these 9 phases sequentially. For detailed instructions, consult `referen
 1. Initialization Summary (what was created, where)
 2. ADR Manifest (numbered list with one-line descriptions)
 3. Adaptation Notes (what was customized, what remains provisional)
-4. Next Steps (review ADR-001, future ADRs to consider, when to create CICs)
+4. Next Steps (review ADR-001, future ADRs to consider, when a contract needs a CIC file rather than a docstring)
 
 ## Quality Checklist
 

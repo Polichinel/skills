@@ -55,14 +55,14 @@ Present the following table and ask which to include. Default is all.
 | 003 | Authority of Declarations Over Inference | Defines semantic authority |
 | 004 | Rules for Evolution and Stability | Deferred placeholder |
 | 005 | Testing as Mandatory Critical Infrastructure | Testing doctrine (red/beige/green stances; testing the tests) |
-| 006 | Intent Contracts for Non-Trivial Classes | CIC governance |
+| 006 | Intent Contracts for Non-Trivial Classes | Intent contracts, in docstrings by default |
 | 007 | Silicon-Based Agents as Untrusted Contributors | AI contributor governance |
 | 008 | Observability and Explicit Failure | Fail-loud + logging requirements |
 | 009 | Boundary Contracts and Configuration Validation | Interface contracts |
 
 If the user excludes ADR-000 or ADR-001, warn that these are foundational and ask to confirm.
 
-If the user excludes ADR-006, note that CIC infrastructure will still be created but governance will reference a non-existent ADR -- ask whether to skip CIC setup entirely.
+If the user excludes ADR-006, ask whether to skip the `CICs/` folder entirely; without ADR-006 it governs nothing.
 
 ---
 
@@ -112,21 +112,19 @@ Keep Status as `Deferred`. Do not adapt content. This is intentional -- evolutio
 
 ---
 
-## Phase 5 -- Set Up CIC Infrastructure
+## Phase 5 -- Set Up Intent Contracts
 
 ### cic_template.md
 Copy verbatim from base_docs. Do not modify the template.
 
 ### CICs/README.md
 Adapt from base_docs:
-- Update ADR cross-references to match actual ADR numbers included
-- Replace the "Active Contracts" example entries with:
+- Keep the rule that a contract lives once, in the docstring by default (ADR-006)
+- Replace the placeholder under "Contracts in this folder" with:
   ```
-  ## Active Contracts
-
-  No contracts yet. Create intent contracts as non-trivial classes emerge.
+  None yet. Contracts live in docstrings; a file is added here only for a contract that does not fit.
   ```
-- If the user provided intended entity categories in Phase 2, optionally add a note suggesting which categories will likely need CICs first
+- If the user provided intended entity categories in Phase 2, optionally note which categories will likely need contracts first
 
 ---
 

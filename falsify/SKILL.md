@@ -52,7 +52,7 @@ The epistemological basis is Popper's falsificationism: a claim gains credibilit
 Execute these 10 phases sequentially. For detailed instructions on each phase, consult `references/phases.md`. For probe category definitions and selection heuristics, consult `references/probes.md`. **For guard mode, follow `references/guard_mutations.md` instead — it replaces phases 1–8 with G1–G7 and keeps phases 9 and 10.**
 
 1. **Parse Claim** -- Extract a precise falsifiable hypothesis from the user's claim
-2. **Scan Context** -- Locate governance docs (CICs, ADRs, ARCHITECTURE.md), test suites, and source code relevant to the claim
+2. **Scan Context** -- Locate governance docs (intent contracts in docstrings or CICs, ADRs, ARCHITECTURE.md), test suites, and source code relevant to the claim
 3. **Derive Probes** -- Auto-generate probes from governance docs and standard categories
 4. **Present Probes** -- Show the probe list to the user. **STOP** and wait for confirmation.
 5. **Predict Outcomes** -- For each probe, record the expected outcome before execution
