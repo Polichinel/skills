@@ -35,16 +35,16 @@ Eight probe categories target different dimensions of a claim. Each category att
 **Use when:** Code has governance documentation (CICs, ADRs), docstrings with behavioral claims, or an ARCHITECTURE.md with stated invariants. This is where documentation lies are caught.
 
 **How to probe:**
-1. For each CIC guarantee (section 3): construct an input that would violate it if the guarantee is not enforced
-2. For each CIC failure mode (section 6): trigger the failure condition and verify the declared behavior occurs
+1. For each contract guarantee (docstring or CIC file): construct an input that would violate it if the guarantee is not enforced
+2. For each contract failure mode: trigger the failure condition and verify the declared behavior occurs
 3. For each ADR rule: trace every code path and check compliance
 4. For each docstring claim: write a minimal test of that claim
 
-**Auto-derivation from CICs:**
-- Section 3 (Responsibilities and Guarantees) -> one contract probe per guarantee
-- Section 6 (Failure Modes and Loudness) -> one boundary probe per declared failure mode
-- Section 4 (Inputs and Assumptions) -> one probe per stated assumption
-- "Does NOT own" statements -> verify the class truly does not perform that action
+**Auto-derivation from intent contracts (ADR-006: docstring, or CIC file):**
+- Guarantees -> one contract probe per guarantee
+- Failure -> one boundary probe per declared failure mode
+- Assumptions -> one probe per stated assumption
+- Non-goals -> verify the class truly does not perform that action
 
 **Standard ADR probes:**
 - ADR-008 compliance: For every `raise` in the module, does `logger.error` precede it?
@@ -146,7 +146,7 @@ Eight probe categories target different dimensions of a claim. Each category att
 
 **Common consistency targets:**
 - Docstring claims vs actual behavior
-- CIC guarantees vs test coverage
+- Contract guarantees vs test coverage
 - ARCHITECTURE.md capability list vs actual exports
 - Version strings in pyproject.toml vs __init__.py
 - Default values in config vs defaults used in constructors

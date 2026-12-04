@@ -41,11 +41,11 @@ Execute the script and capture output. Report:
 **Status coherence:**
 - List all ADRs with their status (Accepted, Proposed, Superseded, Deprecated, Deferred)
 - Flag Superseded ADRs that are still cross-referenced from Active/Accepted documents without noting the supersession
-- Flag Active CICs whose "Related ADRs" reference Superseded or Deprecated ADRs
+- Flag CIC files whose "Governed by" line references Superseded or Deprecated ADRs
 
 **Metadata completeness:**
 - Check all ADRs have Status, Date, and Deciders filled (not template placeholders)
-- Check all CICs have Status, Owner, Last reviewed, and Related ADRs filled
+- Check all CIC files name their code path and say the docstring points to them
 - Flag any Active/Accepted documents with YYYY-MM-DD dates or <placeholder> values
 
 Report all findings with severity levels.
@@ -102,44 +102,37 @@ For each project-specific ADR:
 
 ---
 
-## Phase 4 -- CIC Audit
+## Phase 4 -- Intent Contract Audit
 
-For each CIC file in the CICs directory:
+ADR-006 contracts live once: in the docstring by default, in a `CICs/` file only when they do not fit. Audit both kinds the same way. For each contract:
 
-### 4a. Class existence check
-- Does the class still exist in the codebase?
-- Has it been renamed? (search for similar names)
-- If deleted: flag as Critical, propose archiving the CIC
+### 4a. Existence and location
+- Does the class or interface still exist? Has it been renamed? If deleted, a CIC file is flagged Critical and archived.
+- Does the contract exist twice (a docstring and a CIC file saying the same)? Flag Medium; propose keeping one.
+- Does each CIC file's class have a docstring that points to it?
 
 ### 4b. Public API drift
-- List all public methods in the actual class
-- List all methods documented in the CIC (sections 3, 8, 9)
-- Flag methods in code but not in CIC as **undocumented** (High severity)
-- Flag methods in CIC but not in code as **stale** (Critical severity)
+- List the public methods in the actual class, and those the contract mentions.
+- Methods in code but not in the contract: **undocumented** (High) when a caller could misuse them, otherwise ignore.
+- Methods in the contract but not in code: **stale** (Critical).
 
 ### 4c. Contract accuracy
-- **Purpose (section 1):** Still accurate?
-- **Non-Goals (section 2):** Any non-goals the class now violates?
-- **Inputs and Assumptions (section 4):** Do constructor parameters match?
-- **Failure Modes (section 6):** Does the class still fail as documented?
-- **Boundaries (section 7):** Does it still interact with only the documented components?
+- **Purpose:** still accurate?
+- **Non-goals:** does the class now do any of them?
+- **Assumptions:** do the parameters and preconditions match?
+- **Guarantees:** does the code still keep them?
+- **Failure:** does it still fail as documented?
 
-### 4d. Test alignment
-- Do the test files referenced in section 10 still exist?
-- Are there new test files for this class not mentioned in the CIC?
+### 4d. Known deviations (if stated)
+- Have any been resolved? Are there new ones not yet stated?
 
-### 4e. Known Deviations check (if section 12 exists)
-- Have any documented deviations been resolved? (update needed)
-- Are there new deviations not yet documented?
+### 4e. Freshness
+- For a CIC file, compare its last commit with recent commits to the class file. If the class changed meaning after the contract last changed, flag Medium. (A docstring contract changes in the same file, so check that the change touched it.)
 
-### 4f. Freshness
-- Compare CIC "Last reviewed" date against recent git commits touching the class file
-- If the class was significantly modified after the CIC's last review date, flag as Medium severity
+### Output per contract:
 
-### Output per CIC:
-
-| CIC | Class Exists? | Undocumented Methods | Stale Methods | Contract Drift | Severity | Proposed Action |
-|-----|--------------|---------------------|---------------|---------------|----------|-----------------|
+| Contract | Lives in | Class Exists? | Undocumented Methods | Stale Methods | Contract Drift | Severity | Proposed Action |
+|----------|----------|--------------|---------------------|---------------|---------------|----------|-----------------|
 
 ---
 
@@ -147,17 +140,10 @@ For each CIC file in the CICs directory:
 
 ### 5a. Undocumented non-trivial classes
 Scan the codebase for classes that:
-- Are non-trivial (not simple data classes or pure utilities)
-- Do NOT have a CIC
+- Are non-trivial: a caller could misuse them, or a maintainer could break them, without a contract (ADR-006). Typical signs: domain or decision-relevant logic, state held across calls, an enforced invariant, a boundary between subsystems.
+- Have no intent contract, in the docstring or in a CIC file.
 
-A class is non-trivial if it:
-- Has more than 3 public methods
-- Sits at a module boundary (imports from/exported to multiple modules)
-- Orchestrates other components
-- Manages state
-- Enforces invariants
-
-List undocumented non-trivial classes with their file locations and suggest CIC creation.
+List them with their file locations and suggest a docstring contract (a CIC file only if it will not fit).
 
 ### 5b. Missing project-specific ADRs
 Identify architectural patterns in the code that are not documented by any ADR:
@@ -182,7 +168,7 @@ For each standard:
 
 ### 5d. Governance holes
 Check for systemic gaps:
-- ADRs that reference CICs but no CICs exist
+- ADRs that name a CIC file that does not exist (ADR-006 itself only points to the `CICs/` folder, which may legitimately be empty)
 - CICs that reference ADRs that don't exist
 - Contributor protocols that reference outdated tooling
 - Missing governance for entire subsystems

@@ -34,7 +34,7 @@ Locate governance documents, test suites, and source code relevant to the claim.
 
 **Search order for governance docs:**
 
-1. `docs/CICs/` or `CICs/`
+1. Intent contracts (ADR-006): docstrings of the classes involved, and `docs/CICs/` or `CICs/` for contracts that did not fit in a docstring
 2. `docs/ADRs/` or `ADRs/`
 3. `ARCHITECTURE.md` or `docs/ARCHITECTURE.md`
 4. `docs/standards/`
@@ -50,8 +50,8 @@ When `_dev_materials/*/DECISIONS.md` is found, the claim may target a document r
 - anchors/ files are precision references for dilution detection (compare prose against anchor)
 
 For each document found, extract:
-- Claims about behavior (CIC section 3)
-- Declared failure modes (CIC section 6)
+- Claims about behavior (a contract's Guarantees)
+- Declared failure modes (a contract's Failure section)
 - Architectural invariants (ARCHITECTURE.md)
 - ADR rules that apply to this module
 
@@ -105,11 +105,11 @@ Generate probes from governance docs and standard categories. Consult `reference
 
 **Auto-derivation from governance docs (if present):**
 
-From CICs:
-- Section 3 (Responsibilities and Guarantees): One Category B probe per guarantee
-- Section 4 (Inputs and Assumptions): One Category C probe per stated assumption
-- Section 6 (Failure Modes): One Category C or F probe per declared failure mode
-- "Does NOT own" statements: One Category B probe verifying the class does not perform the excluded action
+From intent contracts (docstring or CIC file):
+- Guarantees: One Category B probe per guarantee
+- Assumptions: One Category C probe per stated assumption
+- Failure: One Category C or F probe per declared failure mode
+- Non-goals: One Category B probe verifying the class does not perform the excluded action
 
 From ARCHITECTURE.md:
 - Each invariant claim: One Category E probe checking code matches the claim
@@ -250,7 +250,7 @@ Is the behavior technically correct but surprising or poorly documented?
 - Function returns wrong value without error
 - Docstring says "raises ValueError" but function returns None
 - ADR-008 says log-before-raise but a raise has no preceding log
-- CIC guarantee is not enforced in code
+- Contract guarantee (docstring or CIC) is not enforced in code
 
 **Soft falsification examples:**
 - Function accepts None but produces confusing output instead of clear error

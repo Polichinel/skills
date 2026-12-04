@@ -158,39 +158,38 @@ Read 3-5 peer functions/methods in the same file or module. Identify the dominan
 
 ## Category F -- Contract Alignment (conditional)
 
-This category is only applied when CICs exist for classes affected by the diff. If no CICs are found, skip entirely without comment.
+This category is only applied when a class or function touched by the diff has an intent contract (ADR-006): a docstring with ADR-006 headings (Purpose, Assumptions, Guarantees, Failure, ...), or a CIC file its docstring points to. If none does, skip entirely without comment.
 
 ### What to check
 
 **New public methods:**
-- Class has a CIC but the diff adds a public method not listed in CIC section 3 (Responsibilities and Guarantees)
-- New method changes the class's API surface without CIC update
+- The diff adds a public method a caller could misuse, and the contract does not cover it
 
 **Signature changes:**
-- Method signature changed in a way that contradicts CIC section 4 (Inputs and Assumptions)
-- Parameter removed or renamed that CIC documents
-- Return type changed from what CIC describes
+- A signature change contradicts the contract's Assumptions
+- A parameter the contract documents is removed or renamed
+- The return type differs from what the contract describes
 
 **Guarantee violations:**
-- Change introduces behavior that contradicts a CIC guarantee statement
+- Change introduces behavior that contradicts a stated guarantee
 - Change weakens a guarantee (e.g., method documented as raising on invalid input now returns None)
 
 **New failure modes:**
-- Change introduces a new way the class can fail that is not in CIC section 6 (Failure Modes)
-- Change alters failure behavior (different exception type, silent where CIC says loud)
+- Change introduces a new way to fail that the contract's Failure section does not state
+- Change alters failure behavior (different exception type, silent where the contract says loud)
 
-**Boundary changes:**
-- New dependency introduced that is not in CIC section 7 (Boundaries and Interactions)
-- Interaction with a component not documented in the CIC
+**Contract kept once:**
+- The diff adds a CIC file that repeats a docstring contract, or a docstring that repeats a CIC file (ADR-006: one copy)
+- The diff changes behaviour and its contract in different commits or not at all: a change of intent updates the contract in the same change
 
 ### How to check
 
-For each CIC-governed class in the diff: read the CIC. Compare the diff against sections 3, 4, 6, and 7. Flag discrepancies. Each finding should reference both the CIC section and the diff line.
+For each contract-governed class or function in the diff: read its contract (docstring, and the CIC file if the docstring points to one). Compare the diff against Assumptions, Guarantees and Failure. Flag discrepancies. Each finding references both the contract heading and the diff line.
 
 ### Output for contract alerts
 
 For each alert, state:
-- Which CIC and which section
-- What the CIC says
+- Which contract (where it lives) and which heading
+- What the contract says
 - What the diff does
-- Whether the CIC needs updating or the code needs changing
+- Whether the contract needs updating or the code needs changing

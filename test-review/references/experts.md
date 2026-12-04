@@ -79,7 +79,7 @@ Nygard evaluates whether the test suite verifies that the system fails safely un
 ### Evaluation Criteria
 
 **Failure mode coverage:**
-- For each CIC section 6 (Failure Modes): is there at least one test that triggers each documented failure?
+- For each contract's Failure section: is there at least one test that triggers each documented failure?
 - Are exceptions tested for correct type, message, and propagation?
 - Is fail-loud behavior verified (system raises rather than silently continuing)?
 
@@ -107,7 +107,7 @@ Nygard evaluates whether the test suite verifies that the system fails safely un
 ### Output Format
 
 For each finding, state:
-- The failure scenario (grounded in CIC failure modes)
+- The failure scenario (grounded in the contract's failure behaviour)
 - Whether it is tested, partially tested, or untested
 - Red team category: boundary abuse / dependency failure / resource exhaustion / cascading failure
 - Severity based on production impact
@@ -121,7 +121,7 @@ Kleppmann evaluates whether the test suite verifies that data flows correctly th
 ### Evaluation Criteria
 
 **Correctness verification:**
-- For each CIC section 3 (Guarantees): is there a test that verifies the guarantee holds?
+- For each contract's Guarantees: is there a test that verifies the guarantee holds?
 - Are invariants tested at boundaries (before/after transformation, at module interfaces)?
 - Are edge cases covered (empty collections, null/None values, boundary values)?
 
@@ -142,14 +142,14 @@ Kleppmann evaluates whether the test suite verifies that data flows correctly th
 
 **Ordering and timing:**
 - Are tests sensitive to processing order where order matters?
-- Are there tests for idempotency where the CIC claims idempotent behavior?
-- Are there tests for determinism where the CIC claims deterministic output?
+- Are there tests for idempotency where the contract claims idempotent behavior?
+- Are there tests for determinism where the contract claims deterministic output?
 
 ### Output Format
 
 For each finding, state:
 - The correctness property being tested (or missing)
-- Which CIC guarantee it relates to
+- Which contract guarantee it relates to
 - Green team category: invariant / transformation / boundary / state management
 - Whether the test is sufficient or needs strengthening
 
