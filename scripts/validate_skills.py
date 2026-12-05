@@ -150,12 +150,12 @@ DELEGATION_RE = re.compile(
 # Backticked technical terms that are not skills. This list grows; that is the cost of
 # a syntactic check, and it is a cheaper cost than a check nobody trusts.
 KNOWN_NONSKILLS = {
-    "autoresearch-survey", "base-docs", "behavior-neutral", "claude-code", "code-review",
+    "autoresearch-survey", "base-docs", "behavior-neutral", "check-integrity", "claude-code", "code-review",
     "credit-war", "cross-repo", "data-readiness", "design-preferences", "end-to-end",
     "expert-review", "fail-loud", "failure-modes", "falsification-audit", "forecast-hub",
     "front-matter", "graphify-out", "half-open", "house-style", "import-linter", "lint-imports",
     "karpathy-autoresearch-explained", "karpathy-pattern", "kebab-case", "metric-validity",
-    "multi-expert", "my-project", "no-inference", "no-silent-clamp", "one-liner", "opt-in",
+    "multi-expert", "my-project", "no-inference", "no-silent-clamp", "one-liner", "opponent-3a", "opt-in",
     "output-styles", "path-scoped", "pr-review", "pre-commit", "proxy-divergent",
     "read-only", "reproducibility-critical", "self-descriptive", "setup-uv", "sub-agents",
     "tech-debt", "tech-debt-audit", "test-first", "tight-coupling", "under-explaining",
