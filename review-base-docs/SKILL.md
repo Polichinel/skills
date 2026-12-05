@@ -32,7 +32,7 @@ Execute these 6 phases sequentially. For detailed instructions, consult `referen
 1. **Locate Documentation** -- Find and validate the existing docs directory
 2. **Automated Checks** -- Run validate_docs.sh and extended integrity checks
 3. **ADR Audit** -- Check each ADR's claims against current code
-4. **CIC Audit** -- Check each CIC against its actual class implementation
+4. **Intent Contract Audit** -- Check each intent contract (docstring by default, or CIC file) against its actual class
 5. **Gap Analysis** -- Identify undocumented classes, missing ADRs, governance holes
 6. **Report** -- Structured output with findings and proposed remediations
 
@@ -40,7 +40,7 @@ Execute these 6 phases sequentially. For detailed instructions, consult `referen
 
 1. Automated Check Results (validate_docs.sh output + extended checks)
 2. ADR Audit Findings (per-ADR: status, drift detected, proposed action)
-3. CIC Audit Findings (per-CIC: status, drift detected, undocumented methods, proposed action)
+3. Intent Contract Audit Findings (per contract: where it lives, drift detected, undocumented methods, proposed action)
 4. Protocol and Standards Audit (per-document: still accurate? tooling/patterns changed?)
 5. Gap Analysis (undocumented classes, missing 010+ ADRs, governance holes)
 6. Proposed Remediations (prioritized action list: critical to minor)
@@ -52,15 +52,15 @@ If the repository maintains a technical risk register, recommend that critical a
 
 ## Severity Levels
 
-- **Critical:** Broken contracts (CIC references deleted class), dangling cross-references, Active docs for removed code
-- **High:** Significant drift (new public methods not in CIC, ADR pattern no longer followed in code)
-- **Medium:** Stale reviews (CIC not updated after significant code changes), missing CICs for non-trivial classes
+- **Critical:** Broken contracts (contract describes a deleted class or method), dangling cross-references, Active docs for removed code
+- **High:** Significant drift (new public methods a caller could misuse, not in the contract; ADR pattern no longer followed in code)
+- **Medium:** Stale contracts (class changed meaning, contract did not), missing contracts for non-trivial classes, a contract that exists twice (docstring and CIC file)
 - **Low:** Cosmetic issues (unfilled optional fields, formatting inconsistencies, date staleness)
 
 ## Performance Notes
 
 - Run validate_docs.sh first -- it catches mechanical issues quickly.
-- Focus CIC audit on public API surface (methods, signatures, documented behaviors).
+- Focus the contract audit on public API surface (methods, signatures, documented behaviors).
 - For ADR audit, check the Decision and Implementation Notes sections against actual code.
 - Do not attempt to audit every line of code. Focus on what the docs claim.
-- If the docs directory is large, prioritize: CICs first (most likely to drift), then constitutional ADRs, then project-specific ADRs, then protocols and standards.
+- If the docs directory is large, prioritize: intent contracts first (most likely to drift), then constitutional ADRs, then project-specific ADRs, then protocols and standards.

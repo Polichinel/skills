@@ -4,9 +4,9 @@
 |-------------------|--------------------------------------|
 | Project           | claude-code-skills                   |
 | Owner             | Polichinl (simmaa@prio.org)          |
-| Last Updated      | 2026-08-17                           |
-| Total Concerns    | 15                                   |
-| Open Concerns     | 11                                   |
+| Last Updated      | 2026-08-24                           |
+| Total Concerns    | 19                                   |
+| Open Concerns     | 15                                   |
 | Resolved Concerns | 4                                    |
 
 ---
@@ -23,6 +23,92 @@
 ---
 
 ## Open Concerns
+
+### C-19: the guard-mode gate shipped with the defect its own catalogue calls M6 — correct, and never runs
+
+| Field | Value |
+|-------|-------|
+| ID | C-19 |
+| Tier | 2 |
+| Source | pr-review (2026-08-24, reported by the views-pipeline-core session) |
+| Trigger | Before treating "ship-it will catch it" as coverage for anything — a decorative guard, an unaudited fix, a test added in a hurry — check whether the branch in question was actually shipped through `ship-it`. If any commit reached the remote by raw `git push`, the gate did not fire and there is no audit record. |
+| Location | `ship-it/SKILL.md` (Step 5.5), `falsify/references/guard_mutations.md` (M6, which names this exact failure), `scripts/install-hooks.sh` (the pre-push hook precedent this does not use) |
+
+Guard mode was wired into `ship-it` Step 5.5 on 2026-08-23 so that guards are audited without anyone naming a test file. The step is correct — subagent with a clean context, gates the push rather than the commit, stops on DECORATIVE or WEAK. It fires only if someone invokes `ship-it`, and nothing requires that.
+
+Reported by the session working on views-pipeline-core PR #483, which verified Step 5.5 does what it claims and then observed that **every commit on that branch reached the remote by raw `git push`, including the commits that added guards.** The gate has never fired there. Bypass rate in the only repository with data: 100%.
+
+**The 100% is one branch, and the source said so before I did.** It is a single branch whose author had the tool available and did not reach for it, which may measure that author rather than the gate. Treat it as an existence proof that the bypass is trivially available, not as a rate. What is not sample-dependent is the structure: nothing in the design requires `ship-it`, so the gate's coverage equals the fraction of pushes that happen to go through it, and that fraction is unmeasured everywhere else.
+
+This is M6 from guard mode's own mutation catalogue — *"Correct, and never runs"* — whose recorded instances are views-faoapi's `smoke.py check_coverage` (a correct assertion that runs only when a human deploys) and this register's own C-15 (the external-paths check, skipped in CI). A guard published as protection, credited as coverage, and executed by nobody, is the failure the skill was built to detect, committed in the skill that detects it.
+
+The fix is not more instruction. `scripts/install-hooks.sh` already establishes the pattern: a pre-push hook is deterministic and cannot be skipped by choosing a different command. A hook cannot run the audit itself — that needs a model — but it can refuse a push whose commits touch tests and carry no audit record. Not built; recorded, because building it unprompted is the pattern this repository spent 2026-08-23 measuring.
+
+See also C-15 (same shape, same repository, different artifact — the strongest check runs nowhere by default) and C-16 (the other place where an instrument reports on itself and cannot distinguish working from absent).
+
+Related, from the same reporter: views-pipeline-core C-304 generalises the prose-drift diagnosis this exchange started from. Measured across four artifacts, mechanism-naming density did **not** predict correction count — the artifact with the lowest density had nearly the most corrections. What rotted there was prose copying *observables* of other kinds: verdict strings lifted from a renderer, a behavioural claim that was true when written and false two commits later, and a fact about the world that had already changed. The rule is wider than ADRs describing code: **any prose that copies any observable rots when the observable moves.** That applies directly to this register, which quotes line counts, finding counts and verdicts throughout.
+
+---
+
+### C-18: a cross-repo census was published as measurement into 16 issue trackers, and its negative claims were wrong in 3 of 11 cases
+
+| Field | Value |
+|-------|-------|
+| ID | C-18 |
+| Tier | 3 |
+| Source | manual (2026-08-23) |
+| Trigger | When work driven from this repository is about to assert a **negative** about another repository — "no enforcement test", "no contract", "not declared" — and that assertion will be published as a GitHub issue, comment, or report: verify by the property, not by the search. If that is not possible, state the detection method and what forms it would miss, in the published text. |
+| Location | No in-repo artifact holds the census — it existed only in conversation and now in 16 external issue bodies. `docs/design/converge-blueprint.md:226-229` is the nearest record, and mentions the campaign without the measurements. |
+
+On 2026-08-18 an import-topology census across all views_platform repositories was filed as an investigative issue in sixteen of them. Eleven of those issues asserted `enforcement test: **none**`. Three were false: `views-bayesian` had a 200-line `tests/test_layer_boundaries.py` guarding seven of ten packages, `views-postprocessing` had `tests/test_clone_readiness.py` (named in its own ADR-002 as the mechanical enforcer of the `contract/ ↛ unfao/` seam), and `views-baseline` had a permanent acyclicity guard inside a `/falsify` artifact. The detection method searched for `[tool.importlinter]` blocks and import-enforcement-shaped filenames, so every guard named for something else was invisible to it — and absence of a match was published as absence of the property.
+
+That is the same C-350/C-351 shape the issues themselves are about: an assertion about a proxy standing in for an assertion about the property. The cost is not hypothetical — `views-bayesian#4` recommended building a guard that already existed, and `views-baseline#83` recommended doing nothing on the grounds the repo was too small, when it in fact already held the property by a better mechanism. Corrections are posted on all three. The eight remaining "none" claims were re-checked and stand.
+
+Tier 3 rather than 2: the failure produces wasted or misdirected work in other repositories, not incorrect behaviour in any running system. It escalates if a negative claim of this kind is ever used to justify **removing** an existing guard.
+
+See also C-15 (`check_skill_names` has the same shape — backtick-and-slash detection publishes silence about bare prose mentions) and C-17 (an absence that was never recorded as deliberate).
+
+---
+
+### C-17: the rule's record of what it deliberately excludes has one entry, and lives where neither Claude nor a reader will see it
+
+| Field | Value |
+|-------|-------|
+| ID | C-17 |
+| Tier | 3 |
+| Source | manual (2026-08-23) |
+| Trigger | When you next believe a preference is missing from `~/.claude/rules/design-preferences.md` and are about to add it: check whether it was ever in Appendix A first, and record the answer as a "deliberately not here" line **whether or not you add the ruling**. An unrecorded absence is the thing that invites the next addition. |
+| Location | `~/.claude/rules/design-preferences.md:22-25` (the sole exclusion note, inside a block HTML comment stripped before the file enters context), `docs/design/converge-blueprint.md:394` (Appendix A, the normative source) |
+
+The rule file carries exactly one record of a deliberate omission — acyclic dependencies, excluded because import-linter enforces them deterministically. Everything else the rule does not say is indistinguishable from an oversight. On 2026-08-23 that surfaced: test-driven development was believed to be part of the rule, was not, and had never been in Appendix A either — the source mentions testing four times and every one is a *property* of finished code (`easy to test`, `tested`, `testability`), never a process. The compression was faithful; the gap was in the record of scope, not in the rule.
+
+The exclusion note is also doubly invisible. It sits inside the HTML comment that is stripped before Claude sees the file, and nothing surfaces it to a human either — the rule is never opened in normal use, because the whole point of a path-scoped rule is that it loads without being asked for. So the one mechanism guarding against unbounded growth is the mechanism least likely to be read.
+
+Tier 3: the failure mode is additive. Each unrecorded absence invites a patch, each patch is a line whose *why* is weaker than the eight that were compressed from a source document, and the file grows in exactly the way the design cited (arXiv 2608.11095, +226% instruction growth, rewrites resuming growth faster) was built to avoid.
+
+See also C-18 (an unrecorded negative, published) and C-16 (the other blind spot in this rule's instrumentation).
+
+---
+
+### C-16: the rule-load breadcrumb proves a load happened, not that the rule arrived
+
+| Field | Value |
+|-------|-------|
+| ID | C-16 |
+| Tier | 3 |
+| Source | manual (2026-08-23) |
+| Trigger | When the design preferences appear not to be followed and you reach for `~/.claude/logs/instructions.jsonl` as evidence: it cannot answer that question. Check the rule file's own size and frontmatter first — an empty, truncated, or broken-frontmatter file produces a log entry identical to a healthy one. |
+| Location | `~/.claude/hooks/log-instructions.sh:24` (`bytes: ((.file_content // "") \| length)`), `~/.claude/logs/instructions.jsonl`, `~/.claude/rules/design-preferences.md` — all three outside this repository and therefore outside `scripts/validate_skills.py` entirely |
+
+The `InstructionsLoaded` payload carries no `file_content` field, so the `bytes` value the hook was written to record is `0` on 76 of 77 logged loads. What the log proves is that Claude Code matched the path glob and attempted the load — file path, `load_reason`, session, cwd, timestamp. What it cannot distinguish is a rule that arrived in full from one that arrived empty.
+
+This matters because `docs/design/converge-blueprint.md:228-229` names this log as *the* evidence for the open question of whether the rule earns its place at all. It is good evidence for reach — 77 loads, 14 sessions, 13 directories, none in a prose session, which is the scoping working. It is no evidence at all for content. The gap is in the harness, not the hook: no other field in the payload substitutes.
+
+Tier 3: nothing corrupts if the rule silently empties — code simply gets written without the preferences, which is the pre-2026-08-17 baseline and was measured to pass four evals unaided. The cost is that the one instrument built to answer "is this working" would read identically in the case where it had stopped.
+
+See also C-14 (the same family: an invariant stated in prose, enforced by nothing, invisible when violated) and C-15 (the validator's enforcement gap — this is a fourth artifact it cannot reach, because it lives outside the repository).
+
+---
 
 ### C-15: the validator's strongest check runs nowhere by default, and it has two documented blind spots
 

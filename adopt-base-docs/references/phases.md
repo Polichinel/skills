@@ -90,15 +90,9 @@ Present the ontology mapping to the user as a table:
 
 **STOP and wait for user confirmation** before proceeding.
 
-Also during this phase, identify non-trivial classes that will need CICs. A class is non-trivial if it:
-- Is a core domain class
-- Sits at an architectural boundary
-- Orchestrates other components
-- Owns state
-- Enforces invariants
-- Modifies semantics or transformation
+Also during this phase, identify the classes and interfaces that need an intent contract (ADR-006). One is needed when a caller could misuse it, or a maintainer could break it, without the contract. Typical signs: it encodes domain or decision-relevant logic, holds state across calls, enforces an invariant, or sits on a boundary between subsystems. "Interface" includes public module functions, command-line entry points and configuration files other components read.
 
-Present the CIC candidate list to the user. **STOP and wait for confirmation** of which classes to write CICs for.
+Present the candidate list to the user, with where each contract will live: in the docstring (the default) or in a `CICs/` file (only when it does not fit in a docstring). **STOP and wait for confirmation.**
 
 ---
 
@@ -113,8 +107,8 @@ Present the constitutional ADR table (same as init-base-docs):
 | 002 | Topology and Dependency Rules | Defines structural direction |
 | 003 | Authority of Declarations Over Inference | Defines semantic authority |
 | 004 | Rules for Evolution and Stability | Deferred by default -- ask user |
-| 005 | Testing as Mandatory Critical Infrastructure | Testing doctrine (red/beige/green) |
-| 006 | Intent Contracts for Non-Trivial Classes | CIC governance |
+| 005 | Testing as Mandatory Critical Infrastructure | Testing doctrine (red/beige/green stances; testing the tests) |
+| 006 | Intent Contracts for Non-Trivial Classes | Intent contracts, in docstrings by default |
 | 007 | Silicon-Based Agents as Untrusted Contributors | AI contributor governance |
 | 008 | Observability and Explicit Failure | Fail-loud + logging requirements |
 | 009 | Boundary Contracts and Configuration Validation | Interface contracts |
@@ -123,7 +117,7 @@ For ADR-004 specifically: present context from the assimilation's Technical Risk
 
 If the user excludes ADR-000 or ADR-001, warn that these are foundational.
 
-If the user excludes ADR-006 but CICs are being written, warn about governance gap.
+If the user excludes ADR-006 but intent contracts are being written, warn about governance gap.
 
 ---
 
@@ -155,7 +149,7 @@ Populate with code-grounded content:
 
 - **ADR-005 (Testing):** Reference actual test files and coverage from assimilation. Map red/beige/green categories to the project's actual test structure.
 
-- **ADR-006 (Intent Contracts):** Reference the CICs being created in Phase 7. List which classes have contracts.
+- **ADR-006 (Intent Contracts):** List which classes and interfaces have contracts, and which of them (if any) live in a `CICs/` file rather than the docstring.
 
 - **ADR-007 (Silicon Agents):** Ground in the project's actual use of AI tools. Reference existing patterns.
 
@@ -166,48 +160,31 @@ Populate with code-grounded content:
 ### Cross-references
 Ensure all ADR-to-ADR references point to included ADRs. Note exclusions where applicable.
 
+### Backing
+Each constitutional ADR ends with a **Backing** section: the library sources for its decision, each checked against the source text. The citations live there and only there; this skill does not repeat them.
+- Carry the Backing section over unchanged for every rule kept as written.
+- Where the project changes a rule, check that each cited source still supports the changed rule. If one no longer does, rewrite or remove that line, and say so in the Backing section.
+- A new citation is added only after the library's verification step (`/library verify`) supports it. Where nothing in the library supports a project-specific choice, write "No source in the library …" and what the choice rests on.
+- To read a source in full, look up its author and chapter in the library (`/library search` or `/library find`).
+
 ### Consequences
 Include project-specific consequences. The "Negative" subsection should honestly note constraints this governance imposes on the existing codebase.
 
 ---
 
-## Phase 7 -- Write CICs
+## Phase 7 -- Write Intent Contracts
 
-For each confirmed non-trivial class from Phase 4:
+For each confirmed candidate from Phase 4, read the actual source and write its contract **once** (ADR-006, `CICs/README.md` in base_docs):
 
-1. Read the `cic_template.md` from base_docs
-2. Read the actual class source code
-3. Fill each CIC section grounded in the actual implementation:
+- **In the docstring, by default.** Use ADR-006's headings and leave out any that would be empty: Purpose, Non-goals, Assumptions, Guarantees, Failure, Caller note. If a docstring already exists, extend it; do not write a second statement of the same thing.
+- **In a `CICs/<ClassName>.md` file only when it does not fit**: for example several examples of misuse, or a long list of failure modes. Use `cic_template.md`. The docstring then says only the purpose and points to the file.
 
-### Section-by-section guidance:
+Ground every line in the code as it is:
+- **Guarantees:** observable behaviour, from the actual signatures and tests. Each one is something a test can check.
+- **Failure:** how it actually fails: raises, returns None, logs and continues. Be honest.
+- **Known deviations:** where the code does not do what the contract should say, and where that is tracked. Mandatory in brownfield contracts when there are any; honest documentation of deviations is the point of brownfield adoption. In a docstring, keep it to one line per deviation.
 
-- **Purpose:** What does this class actually do? One or two sentences.
-- **Non-Goals:** What does it NOT do that might be tempting to assume? Look for responsibilities that are handled elsewhere.
-- **Responsibilities and Guarantees:** Observable behavior based on actual method signatures. Use "guarantees that" language.
-- **Inputs and Assumptions:** Actual constructor parameters, configuration requirements, preconditions.
-- **Outputs and Side Effects:** What it actually produces. Include state changes, logging, file I/O.
-- **Failure Modes and Loudness:** How does it actually fail? Does it raise exceptions, return None, log silently? Be honest.
-- **Boundaries and Interactions:** Which other classes does it actually interact with? Reference the dependency graph.
-- **Examples of Correct Usage:** Real usage patterns from the codebase or tests.
-- **Examples of Incorrect Usage:** Anti-patterns specific to this class.
-- **Test Alignment:** Reference actual test files. Note coverage gaps.
-- **Evolution Notes:** Based on technical risks from assimilation. What is likely to change?
-
-### Known Deviations section (added after section 11):
-
-Add a `## 12. Known Deviations` section for each CIC that documents:
-- Places where the class behavior doesn't match what the contract would ideally specify
-- Technical debt that affects this class
-- Implicit assumptions that should be made explicit
-- Missing tests or coverage gaps
-
-This section is mandatory for brownfield CICs. Honest documentation of deviations is the whole point of brownfield adoption.
-
-### CIC metadata:
-- Status: `Active`
-- Owner: from Deciders in Phase 3
-- Last reviewed: today's date
-- Related ADRs: list actual ADR numbers that govern this class
+Adding or editing these docstrings is the one permitted change to source files. Change no code.
 
 ---
 
@@ -271,10 +248,9 @@ Create the full directory structure under the docs directory name from Phase 3.
 │   ├── 001_ontology_of_the_repository.md (adapted)
 │   ├── ... (other selected ADRs)
 ├── CICs/
-│   ├── README.md           (adapted, listing all created CICs)
+│   ├── README.md           (adapted: lists the CIC files, or says all contracts are in docstrings)
 │   ├── cic_template.md     (verbatim from base_docs)
-│   ├── ClassName.md        (one per confirmed class)
-│   └── ...
+│   └── ClassName.md        (only for contracts that do not fit in a docstring)
 ├── contributor_protocols/
 │   ├── carbon_based_agents.md  (adapted)
 │   ├── silicon_based_agents.md (adapted, grounded in project tooling)
@@ -289,7 +265,7 @@ reports/
 └── technical_risk_register.md  (seeded from repo-assimilation risks)
 ```
 
-### CIC file naming:
+### CIC file naming (when a CIC file is needed):
 Use PascalCase matching the class name: `ClassName.md`
 
 ### ADRs/README.md adaptation:
@@ -299,9 +275,8 @@ Use PascalCase matching the class name: `ClassName.md`
 - Update the Project-Specific ADRs section with suggested 010+ candidates from Phase 6
 
 ### CICs/README.md adaptation:
-- List all created CICs in the "Active Contracts" section
-- Update governance cross-references to match actual ADR numbers
-- Add a note about which classes still need CICs (if any were deferred)
+- List the CIC files in "Contracts in this folder", or write that all contracts are in docstrings
+- Add a note about which classes still need a contract (if any were deferred)
 
 ### INSTANTIATION_CHECKLIST.md
 Copy from base_docs. Check off items that the skill has completed. Leave unchecked items that were skipped or deferred.
@@ -320,11 +295,11 @@ Extended verification for brownfield. Check everything from init-base-docs plus 
 3. ADR-001 ontology categories reference actual classes that exist in the codebase
 4. ADR-002 dependency rules reflect actual module relationships
 5. Every ADR cross-reference points to an ADR that exists
-6. Every CIC references a class that exists in the codebase
-7. CIC method names match actual method signatures
-8. CIC test file references point to files that exist
-9. CIC "Known Deviations" sections are present and non-empty where applicable
-10. CIC README lists all created CICs
+6. Every confirmed candidate has exactly one contract: a docstring, or a CIC file that its docstring points to
+7. Contract method names match actual method signatures; CIC files name classes that exist and test files that exist
+8. Known deviations are stated where applicable
+9. No docstring repeats a CIC file
+10. `CICs/README.md` lists every CIC file, or says all contracts are in docstrings
 11. ADR README navigation matches actual files
 12. Templates are unmodified copies of originals
 13. contributor_protocols/ contains the selected protocol files, grounded in project context

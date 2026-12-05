@@ -59,7 +59,7 @@ This skill critiques **writing and argument** — how a draft communicates, whet
 
 ## Library Integration
 
-Domain personas may access the research library at `~/brain/9_library/` for grounded references. The library contains ~300 papers with two access layers:
+Domain personas may access the research library at `~/dev/library/` for grounded references. The library contains ~1,200 papers with two access layers:
 
 1. **`papers/THEMATIC_INDEX.md`** — Human-curated index of papers by methodological tradition (22 traditions) with 13 cross-tradition bridges. Start here. Token-efficient and organized by domain.
 2. **`papers/graphify-out/graph.json`** — Knowledge graph (480 nodes, 676 edges). For connection discovery beyond the thematic index.
@@ -77,7 +77,7 @@ Consult `references/library_protocol.md` for the full progressive disclosure pro
 3. Read MANIFESTO.md (for scout briefing and implicit/explicit awareness)
 4. Read DECISIONS.md (for resolved constraints the draft must respect)
 5. Determine the critique round number: count existing files in `critiques/` to assign the next `<NN>`
-6. If library graph exists at `~/brain/9_library/graphify-out/graph.json`, note it as available for domain personas
+6. If library graph exists at `~/dev/library/graphify-out/graph.json`, note it as available for domain personas
 
 ### Phase 2: Select Domain Panels
 

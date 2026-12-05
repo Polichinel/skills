@@ -24,24 +24,28 @@ Search for test files using common patterns:
 
 Count total test files and test functions/methods.
 
-### Find CICs (required)
-Locate the `CICs/` directory, typically under `docs/`. Read `CICs/README.md` for the list of active contracts.
+### Find intent contracts (required)
+Intent contracts (ADR-006) live once: in the docstring of the class or function by default, and in a `CICs/` file only when they do not fit there (the docstring then points to the file). Collect both:
+- docstrings with ADR-006 headings (Purpose, Assumptions, Guarantees, Failure, ...);
+- the files listed in `CICs/README.md`, typically under `docs/`.
 
-If no CICs exist, **STOP** and tell the user:
+If the project has no ADR-006 and no contracts of either kind, **STOP** and tell the user:
 
-> "This skill requires CIC (Class Intent Contract) documentation as a prerequisite. CICs define what each class promises, which defines what tests should verify. Please run 'adopt base docs' first, then re-invoke test-review."
+> "This skill requires intent contracts (ADR-006) as a prerequisite. A contract says what a class promises, which defines what tests should verify. Please run 'adopt base docs' first, then re-invoke test-review."
 
 ### Find ADR-005
 Locate ADR-005 (Testing as Mandatory Critical Infrastructure) for the red/beige/green taxonomy definitions. If ADR-005 does not exist or is deferred, use the standard definitions:
-- **Red:** Adversarial tests -- attack surface, boundary abuse, malicious input, failure injection
-- **Beige:** Realistic neutral usage -- decision-support safety, interaction correctness, operational scenarios
-- **Green:** Correctness and resilience -- invariants, transformations, CI backbone, happy path + edge cases
+- **Red (red team):** tries to break the component -- malformed or hostile input, violated assumptions, generated input (fuzzing, property-based tests), comparison against a reference implementation. The adversary need not be a person (corrupt file, changed configuration, failing dependency).
+- **Beige (edge cases):** the variations normal users and normal data produce -- boundaries, empty and missing values, alternate valid paths, inputs that must be refused (refusal and message checked), and what a well-meaning user will really do with an output.
+- **Green (happy path):** the component does what it promises on the normal path; at least one per requirement.
+
+ADR-005 also has a "Testing the tests" section (see each test fail first, plant faults, mutation testing on decision-relevant modules). Its Backing section holds the sources; do not repeat them here.
 
 ### Inventory
 Report:
 - Assimilation output: available (summary of key structural findings)
 - Number of test files found and their locations
-- Number of CICs found and their classes
+- Number of intent contracts found, their classes, and where each lives (docstring or CIC file)
 - ADR-005 status (present/absent/deferred)
 - Test framework(s) detected
 
@@ -95,7 +99,7 @@ Record:
 ## Phase 3 -- Coverage Mapping
 
 ### Class-level mapping
-For each class that has a CIC:
+For each class or interface that has an intent contract:
 1. Identify the source file and class
 2. Search for test files that import or reference this class
 3. List which public methods have at least one test
@@ -109,7 +113,7 @@ For each top-level module/package:
 
 ### Output
 
-| Class (CIC) | Source File | Test File(s) | Methods Tested | Methods Untested | Coverage |
+| Class (contract) | Source File | Test File(s) | Methods Tested | Methods Untested | Coverage |
 |-------------|------------|--------------|---------------|-----------------|----------|
 
 | Module | Source Files | Test Files | Ratio | Notes |
@@ -123,27 +127,27 @@ For each top-level module/package:
 Read each test file and classify individual test functions into red/beige/green:
 
 **Red team indicators:**
-- Tests with names containing: `invalid`, `malicious`, `attack`, `abuse`, `inject`, `overflow`, `corrupt`, `unauthorized`
-- Tests that pass deliberately bad input
-- Tests that verify exceptions/errors are raised
-- Tests that verify security boundaries
-- Tests for timeout, resource exhaustion, or denial conditions
+- Tests that pass malformed, hostile or corrupted input (names like `invalid`, `malicious`, `inject`, `corrupt`, `overflow`)
+- Generated-input tests: fuzzing, property-based tests, no-panic / no-crash sweeps
+- Tests that compare output against a reference implementation over many inputs
+- Tests for failing dependencies, timeouts, resource exhaustion, changed configuration
 
 **Beige team indicators:**
-- Tests with realistic multi-step scenarios
-- Tests that combine multiple components in realistic workflows
-- Tests for decision-support correctness (does the output support good decisions?)
-- Tests for operational scenarios (startup, shutdown, configuration change)
-- Tests for interaction patterns between components
-- Tests that verify monitoring/logging outputs
+- Tests for boundary values (min, max, empty, one, zero) and missing values
+- Tests for alternate valid paths and realistic multi-step scenarios
+- Tests that check a refusal and its message for an input that must be refused
+- Tests that check how an output reads to a person (units, uncertainty, labels)
 
 **Green team indicators:**
-- Tests for correct output given valid input
-- Tests for state transitions and invariants
-- Tests for data transformation correctness
-- Tests for boundary values (min, max, empty, one)
-- Tests for idempotency and determinism
-- Standard unit tests and integration tests
+- Tests for the promised output on valid, typical input
+- Tests for state transitions, invariants and determinism on the normal path
+- The end-to-end test of the main workflow
+
+### Testing the tests
+Report, per decision-relevant module, whether ADR-005's checks are in place:
+- Is mutation testing configured, and when did it last run? Are surviving mutants listed as missing tests or justified in writing?
+- Any test that cannot fail as written (an assertion that is always true, a check that never runs): flag as a Neverfail Test, severity High.
+- For a single guard whose strength is in doubt, recommend `falsify` guard mode; this skill does not mutate code.
 
 ### Distribution analysis
 Calculate per-module and overall:
@@ -164,7 +168,7 @@ Apply each of the 5 expert perspectives independently. For detailed evaluation c
 
 ### Process per expert:
 1. Read through all test files with the expert's specific lens
-2. Read through CICs for context on what behavior matters
+2. Read the intent contracts for context on what behavior matters
 3. Identify strengths (what the tests do well from this perspective)
 4. Identify weaknesses (what the tests miss from this perspective)
 5. Provide specific, actionable recommendations
@@ -193,36 +197,33 @@ Recommendations:
 
 ## Phase 6 -- Contract Alignment
 
-For each CIC, check whether its declared guarantees and failure modes are tested.
+For each intent contract, check whether its declared guarantees and failure behaviour are tested.
 
-### Per-CIC checks:
+### Per-contract checks:
 
-**Section 3 -- Responsibilities and Guarantees:**
+**Guarantees:**
 - List each guarantee statement
 - For each guarantee: find test(s) that verify it, or mark as untested
 - Assess test strength: does the test actually verify the guarantee, or just touch the method?
 
-**Section 6 -- Failure Modes and Loudness:**
+**Failure behaviour:**
 - List each documented failure mode
 - For each failure mode: find test(s) that trigger it, or mark as untested
 - Check that fail-loud behavior is verified (assert on exception type, not just "doesn't crash")
 
-**Section 10 -- Test Alignment:**
-- Read the CIC's own test alignment section
-- Check if referenced test files still exist
-- Check if the CIC's assessment of coverage is still accurate
-- Flag discrepancies between what the CIC claims and what actually exists
+**Duplication:**
+- Flag a contract that exists twice (a docstring and a CIC file saying the same); severity Low. ADR-006 says it lives once.
 
-**Section 12 -- Known Deviations (if present):**
+**Known deviations (if present):**
 - Are any deviations testable? If so, are they tested?
 - Have any previously-documented deviations been resolved (tests added)?
 
-### Output per CIC:
+### Output per contract:
 
-| CIC | Guarantee | Tested? | Test File | Strength | Category |
+| Contract | Guarantee | Tested? | Test File | Strength | Category |
 |-----|-----------|---------|-----------|----------|----------|
 
-| CIC | Failure Mode | Tested? | Test File | Strength | Category |
+| Contract | Failure Mode | Tested? | Test File | Strength | Category |
 |-----|-------------|---------|-----------|----------|----------|
 
 ---
@@ -244,7 +245,7 @@ From Phase 4. Include per-module breakdown and overall balance assessment.
 From Phase 5. Present all 5 perspectives independently. Each should have strengths, weaknesses, and recommendations with specific file references.
 
 ### 5. Contract Alignment
-From Phase 6. Per-CIC guarantee and failure mode coverage tables.
+From Phase 6. Per-contract guarantee and failure mode coverage tables.
 
 ### 6. Gap Analysis
 Synthesize across all phases. Prioritized list:
@@ -262,8 +263,8 @@ Order by: severity (Critical > High > Medium > Low), then by category (Red > Bei
 Provide an overall assessment:
 - Total tests audited
 - Category distribution (red/beige/green percentages)
-- Contract coverage (% of CIC guarantees tested)
-- Failure mode coverage (% of CIC failure modes tested)
+- Contract coverage (% of contract guarantees tested)
+- Failure mode coverage (% of contract failure modes tested)
 - Overall health rating: **robust** / **adequate** / **gaps present** / **significant gaps** / **critical gaps**
 - Top 3 recommended actions (specific, actionable, with category labels)
 - Which expert perspective revealed the most gaps (indicates systemic blind spot)

@@ -4,7 +4,7 @@ Domain personas may access the research library to ground their critiques in spe
 
 ## Library Structure
 
-The library lives at `~/brain/9_library/` and contains:
+The library lives at `~/dev/library/` and contains:
 
 1. **`papers/THEMATIC_INDEX.md`** — Human-curated index mapping papers by methodological tradition (22 traditions) with 13 cross-tradition bridges. This is the primary lookup tool. Token-efficient, organized by domain.
 2. **`papers/graphify-out/graph.json`** — Knowledge graph (480 nodes, 676 edges, 66 communities). Use for connection discovery beyond what the thematic index covers.
@@ -42,7 +42,7 @@ Only if the thematic index doesn't cover what you need — e.g., you want to che
 ```bash
 python3 -c "
 import json
-g = json.load(open('$HOME/brain/9_library/papers/graphify-out/graph.json'))
+g = json.load(open('$HOME/dev/library/graphify-out/graph.json'))
 matches = [n for n in g['nodes'] if '<search_term>' in n.get('label','').lower()]
 for m in matches[:5]:
     print(m['id'], m['label'])
