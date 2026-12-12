@@ -1,5 +1,7 @@
 # Test Review: Detailed Phase Instructions
 
+The operational procedure. The *why* behind the judgments these phases ask for lives in `foundations.md` (what a suite can and cannot establish; the taxonomy rationale; test-quality smells) and `experts.md` (the five lenses). Claim tags `paper_id · C-xxxx` point into the library (see **Grounding** in `SKILL.md`).
+
 ## Phase 1 -- Locate Prerequisites
 
 ### Find repo-assimilation output (required)
@@ -34,7 +36,7 @@ If the project has no ADR-006 and no contracts of either kind, **STOP** and tell
 > "This skill requires intent contracts (ADR-006) as a prerequisite. A contract says what a class promises, which defines what tests should verify. Please run 'adopt base docs' first, then re-invoke test-review."
 
 ### Find ADR-005
-Locate ADR-005 (Testing as Mandatory Critical Infrastructure) for the red/beige/green taxonomy definitions. If ADR-005 does not exist or is deferred, use the standard definitions:
+Locate ADR-005 (Testing as Mandatory Critical Infrastructure) for the red/beige/green taxonomy definitions. If ADR-005 does not exist or is deferred, use the standard definitions below (their literature grounding is in `foundations.md §2`, which also explains the taxonomy's blind spot — it is a per-component frame and does not by itself capture interaction hazards):
 - **Red (red team):** tries to break the component -- malformed or hostile input, violated assumptions, generated input (fuzzing, property-based tests), comparison against a reference implementation. The adversary need not be a person (corrupt file, changed configuration, failing dependency).
 - **Beige (edge cases):** the variations normal users and normal data produce -- boundaries, empty and missing values, alternate valid paths, inputs that must be refused (refusal and message checked), and what a well-meaning user will really do with an output.
 - **Green (happy path):** the component does what it promises on the normal path; at least one per requirement.
@@ -53,7 +55,7 @@ Report:
 
 ## Phase 2 -- Run Test Suite
 
-Execute the full test suite to establish ground truth before any analysis.
+Execute the full test suite to establish ground truth before any analysis. The run is the ground truth because tests are "testing to detect change" — a vise that reports quickly whether behavior still holds; static reading of tests is not a substitute for seeing them pass or fail `[→ Feathers2004_LegacyCode_Ch02 · C-8570]`.
 
 ### Detect and run
 1. Identify the test runner from the project (pytest, unittest, jest, mocha, cargo test, go test, etc.)
@@ -146,7 +148,8 @@ Read each test file and classify individual test functions into red/beige/green:
 ### Testing the tests
 Report, per decision-relevant module, whether ADR-005's checks are in place:
 - Is mutation testing configured, and when did it last run? Are surviving mutants listed as missing tests or justified in writing?
-- Any test that cannot fail as written (an assertion that is always true, a check that never runs): flag as a Neverfail Test, severity High.
+- Any test that cannot fail as written (an assertion that is always true, a check that never runs): flag as a Neverfail Test, severity High. The subtler form: a test that *passes without exercising the path it names* — ask whether the test could pass without executing the branch in question; the valuable tests exercise a specific path and each conversion along it `[→ Feathers2004_LegacyCode_Ch13 · C-8607]`.
+- Name test smells read off the code or the run, with Meszaros's terms (see `foundations.md §3`): Fragile Test and its four sensitivities `[→ Meszaros2007_xUnitPatterns_Ch16 · C-6154]`, Obscure Test / Assertion Roulette `[→ Meszaros2007_xUnitPatterns_Ch16 · C-6152]`, Erratic (flaky) Test `[→ C-6153]`, Slow Test `[→ Meszaros2007_xUnitPatterns_Ch02 · C-5841]`, and Overspecified Software from over-mocking `[→ Meszaros2007_xUnitPatterns_Ch11 · C-6062]`.
 - For a single guard whose strength is in doubt, recommend `falsify` guard mode; this skill does not mutate code.
 
 ### Distribution analysis
@@ -176,9 +179,9 @@ Apply each of the 5 expert perspectives independently. For detailed evaluation c
 ### Expert order:
 1. **Kent Beck** (TDD, cross-cutting) -- test design quality and feedback loops
 2. **Michael Feathers** (Safe Change, cross-cutting) -- change safety and characterization gaps
-3. **Michael T. Nygard** (Reliability, red team) -- failure mode and resilience coverage
-4. **Martin Kleppmann** (Correctness, green team) -- data integrity and invariant coverage
-5. **Nancy Leveson** (System Safety, beige team) -- interaction safety and STAMP analysis
+3. **Michael T. Nygard** (Reliability, red-team aligned) -- failure mode and resilience coverage; prefer a rogue-server harness over interface-bound mocks for out-of-spec failures
+4. **Martin Kleppmann** (Correctness, green-team aligned) -- data integrity, invariants, and schema evolution over time
+5. **Nancy Leveson** (System Safety, *above the taxonomy*) -- component-interaction hazards, the four unsafe-control-action types, and missing safety constraints; not a "beige" lens (see `experts.md`)
 
 ### Output per expert:
 
