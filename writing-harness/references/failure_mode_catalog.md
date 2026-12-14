@@ -2,7 +2,7 @@
 
 | Catalog Info     | Details        |
 |------------------|----------------|
-| Last Updated     | 2026-05-03     |
+| Last Updated     | 2026-09-08     |
 | Total Modes      | 29             |
 | Sentry           | 0              |
 | Known            | 0              |
@@ -282,9 +282,9 @@ _None yet. Entries graduate here when seen >= 3 times across 2+ documents._
 | Name        | False clarity through structure|
 | Family      | Fabrication                    |
 | Status      | Discovery                      |
-| Occurrences | 0                              |
-| First Seen  | --                             |
-| Last Seen   | --                             |
+| Occurrences | 2                              |
+| First Seen  | 2026-09-08                     |
+| Last Seen   | 2026-09-08                     |
 
 **Description:** Putting things in a clean framework that makes them look resolved when they're actually still uncertain. The structure itself asserts a confidence the content doesn't warrant. E.g., a numbered list of "three capabilities" when one is built, one is speculative, and one is aspirational.
 
@@ -295,6 +295,8 @@ _None yet. Entries graduate here when seen >= 3 times across 2+ documents._
 **Occurrence log:**
 | Date | Project | Document | Finding | Resolution |
 |------|---------|----------|---------|------------|
+| 2026-09-08 | fao02 | Pre-Release Note 07 | F-05: Topic F targets a one-working-day restoration in the same subsection that disclaims any evidence for it | Pending |
+| 2026-09-08 | fao02 | Pre-Release Note 07 | F-06: summary.tex tables eight decisions as parallel; C.1 needs an FAO licensing judgement, the rest are operational-desk answers | Pending |
 
 ---
 
@@ -306,9 +308,9 @@ _None yet. Entries graduate here when seen >= 3 times across 2+ documents._
 | Name        | Untracked drift                |
 | Family      | Fabrication                    |
 | Status      | Discovery                      |
-| Occurrences | 0                              |
-| First Seen  | --                             |
-| Last Seen   | --                             |
+| Occurrences | 1                              |
+| First Seen  | 2026-09-08                     |
+| Last Seen   | 2026-09-08                     |
 
 **Description:** A claim or position evolves subtly across iterations without anyone registering that it changed. Different from dilution: the point might still be sharp, but it's now a different sharp point than what was agreed.
 
@@ -319,6 +321,7 @@ _None yet. Entries graduate here when seen >= 3 times across 2+ documents._
 **Occurrence log:**
 | Date | Project | Document | Finding | Resolution |
 |------|---------|----------|---------|------------|
+| 2026-09-08 | fao02 | Pre-Release Note 07 | F-01: context/next/conclusion still scope the note to Topics A-B after it grew to seven topics and eight decisions | Pending |
 
 ---
 

@@ -4,6 +4,10 @@
 # Claude Code local settings
 .claude/
 
+# Sync/trash tool scratch dirs
+.trash/
+synced/
+
 # OS
 .DS_Store
 Thumbs.db
