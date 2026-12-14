@@ -12,6 +12,7 @@ A collection of Claude Code skills for software engineering governance, strategi
 | **init-base-docs** | Bootstrap constitutional ADRs, intent-contract setup (docstrings first), contributor protocols, and standards |
 | **adopt-base-docs** | Retrofit governance documentation onto an existing project |
 | **ship-it** | Gated pipeline: lint, test, stage, commit, push |
+| **run-epic** | Turn a batch of risks, GitHub issues, or a review-rr sprint recommendation into one epic of small stories, file every issue, then deliver them one at a time under an acceptance gate (each merged before the next); records a per-epic evaluation ledger so the skill's own effect stays measurable |
 
 ### Analysis
 
@@ -93,6 +94,8 @@ Skills compose through filesystem artifacts, not programmatic APIs. Where respon
 | **library** vs all research/writing skills | Data layer: papers, claims, metadata, search index, verification engine | Each skill's domain concern | Skills consume library via `/library search`, `/library find`, `/library verify`, sidecar reads. No skill duplicates library storage or search |
 | **ship-it** vs **falsify** (guard mode) | The release pipeline and its gates | Whether a guard can fail at all | ship-it Step 5.5 delegates to falsify guard mode when a commit touches tests, in a **subagent with a clean context** — the auditor may not be the author. Runs after the commit, before the push, so the tree is clean and nothing has been shared yet |
 | **falsify** (guard mode) vs **test-review** | One guard: can it fire? Mutates production code to find out | The suite: coverage, quality, red/beige/green taxonomy, intent-contract alignment | Guard mode is per-changeset and adversarial; test-review is whole-suite and evaluative. Guard mode never assesses coverage; test-review never mutates code |
+| **review-rr** vs **run-epic** | Prioritizes the register and produces the ranked sprint/cluster | Delivers a batch as an epic of small stories | review-rr recommends the batch; run-epic consumes it and never re-prioritizes the register |
+| **run-epic** vs **ship-it** / **register-risk** | Owns the plan-file-deliver loop and its order | ship-it owns the push/merge pipeline; register-risk owns the risk register | run-epic delegates each story's gate and push to ship-it and the review skills, and hands found-but-unfixed items to register-risk rather than writing the register itself |
 
 ## Installation
 
